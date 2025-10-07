@@ -1,0 +1,50 @@
+# Docker Compose configuration for MediCortex deployment
+version: '3.8'
+
+services:
+  medicortex-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: medicortex-web
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./logs:/var/log/nginx
+      - ./ssl:/etc/nginx/ssl:ro
+    environment:
+      - NODE_ENV=production
+      - TZ=Europe/Moscow
+    networks:
+      - medicortex-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Optional: Add Watchtower for automatic updates
+  watchtower:
+    image: containrrr/watchtower
+    container_name: medicortex-watchtower
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - WATCHTOWER_CLEANUP=true
+      - WATCHTOWER_POLL_INTERVAL=86400  # Check daily
+      - WATCHTOWER_INCLUDE_STOPPED=true
+    networks:
+      - medicortex-network
+
+networks:
+  medicortex-network:
+    driver: bridge
+
+volumes:
+  logs:
+  ssl:

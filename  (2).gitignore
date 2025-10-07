@@ -1,0 +1,19 @@
+# Node
+node_modules/
+.pnp.*
+.vscode/
+.env
+.env.*.local
+.DS_Store
+dist/
+build/
+coverage/
+*.log
+# lockfiles (if you want to keep pnpm-lock you may remove this)
+# package-lock.json
+# pnpm-lock.yaml
+
+# mac / editor
+.idea/
+.vscode/
+*.swp
